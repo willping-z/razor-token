@@ -8,31 +8,60 @@ Saving tokens here means the tokens spent on the whole task, not on a single req
 
 ### Install
 
-Put `SKILL.md` and `efficiency.md` from this repository into the same skill folder, and name that folder `razor-token`.
+1. Copy `SKILL.md`, `efficiency.md`, and `setup.md` from this repository into one skill folder named `razor-token`.
+2. Put that folder in the skills directory your tool reads:
 
-At install, six questions are asked at once, and you answer them by clicking options:
+| Tool | Personal (all projects) | Project only |
+| --- | --- | --- |
+| Codex | `~/.agents/skills/razor-token/` | `.agents/skills/razor-token/` |
+| Grok Build | `~/.grok/skills/razor-token/` or `~/.agents/skills/razor-token/` | `.grok/skills/`, `.agents/skills/`, or `.cursor/skills/` |
+| Cursor | `~/.cursor/skills/razor-token/` or `~/.agents/skills/razor-token/` | `.cursor/skills/razor-token/` |
+| Claude Code | `~/.claude/skills/razor-token/` | `.claude/skills/razor-token/` |
 
-1. Which field do you mainly work in?
+For example, with Codex:
+
+```bash
+git clone https://github.com/willping-z/razor-token.git
+mkdir -p ~/.agents/skills/razor-token
+cp razor-token/SKILL.md razor-token/efficiency.md razor-token/setup.md ~/.agents/skills/razor-token/
+```
+
+### Check that it is installed
+
+Start a new session and ask the tool which skills are available, or type `/` or `$` and look for `razor-token`. Then ask it to use razor-token on a small task. On first use, if there is no `razor-token.md` yet, it asks six setup questions at once, answered by clicking options or replying with numbers:
+
+1. Which kinds of work do you mainly do?
 2. Which model should be the best one?
 3. Which is the cheapest model that is still acceptable?
-4. Should the default usage be fast, medium, or slow?
-5. Can high be used?
+4. What should the default usage level be: low, medium, or high?
+5. May high, or any higher level, be used?
 6. Do you also want to turn on efficiency?
 
-Before asking, it checks which models the current tool can actually use, then lists them for you to choose from. The answers are saved next to the skill in `razor-token.md`. For example:
+Before asking, it checks which models the current tool can actually use, then lists them for you to choose from. The answers are saved next to the skill in `razor-token.md`. Once that file exists, the questions are not asked again. For example:
 
-- Field: scientific writing
+- Work: research and academic writing
 - Best model: Grok 4.6
 - Cheapest acceptable model: Composer 2.5
 - Default usage: medium
 - high: not allowed
 - Efficiency: off
 
-If the field is "Other", after these answers it asks you for a typical task in that field. If you turn efficiency on, after these answers it asks about agents. If efficiency stays off, those agent questions are not asked.
+If you pick "Other" for the kind of work, after these answers it asks you for a typical task. If you turn efficiency on, after these answers it asks about agents. If efficiency stays off, those agent questions are not asked.
+
+`razor-token.md` holds your personal choices. Do not commit it to a shared repository.
+
+
+### Results
+
+On five review tasks, with the model fixed to Grok 4.6:
+
+- Token use was about 58% lower than a wasteful procedure, and about 21% lower than a careful procedure without this skill.
+- Completion time was about 47.5% shorter than the wasteful procedure, and about 25.5% shorter than the careful procedure.
 
 ### Files
 
-- `SKILL.md`: the token-saving rules, and the questions asked at install.
+- `SKILL.md`: the token-saving rules, and how to load the settings.
+- `setup.md`: the setup questions. Read only when settings are missing or you want to change them.
 - `efficiency.md`: the rules for working faster. Off by default.
 
 ## 中文
@@ -43,18 +72,36 @@ razor-token 是一个省 token 的 skill。在你允许的模型和用量范围�
 
 ### 安装
 
-把这个仓库里的 `SKILL.md` 和 `efficiency.md` 放进同一个 skill 文件夹，文件夹名叫 `razor-token`。
+1. 把这个仓库里的 `SKILL.md`、`efficiency.md` 和 `setup.md` 复制到同一个 skill 文件夹，文件夹名叫 `razor-token`。
+2. 把这个文件夹放进你的工具读取 skill 的目录：
 
-安装时会一次问完下面六项，用可以点选的选项回答：
+| 工具 | 个人（所有项目可用） | 仅当前项目 |
+| --- | --- | --- |
+| Codex | `~/.agents/skills/razor-token/` | `.agents/skills/razor-token/` |
+| Grok Build | `~/.grok/skills/razor-token/` 或 `~/.agents/skills/razor-token/` | `.grok/skills/`、`.agents/skills/` 或 `.cursor/skills/` |
+| Cursor | `~/.cursor/skills/razor-token/` 或 `~/.agents/skills/razor-token/` | `.cursor/skills/razor-token/` |
+| Claude Code | `~/.claude/skills/razor-token/` | `.claude/skills/razor-token/` |
 
-1. 你主要做哪个领域？
+以 Codex 为例：
+
+```bash
+git clone https://github.com/willping-z/razor-token.git
+mkdir -p ~/.agents/skills/razor-token
+cp razor-token/SKILL.md razor-token/efficiency.md razor-token/setup.md ~/.agents/skills/razor-token/
+```
+
+### 确认装好了
+
+新开一个会话，问工具现在有哪些 skill，或者输入 `/` 或 `$`，看列表里有没有 `razor-token`。然后让它用 razor-token 做一个小任务。第一次使用时，如果还没有 `razor-token.md`，它会一次问完下面六项，用点选或回复编号回答：
+
+1. 你主要做哪几类工作？
 2. 最好的模型用哪一个？
 3. 最便宜、但仍能接受的模型用哪一个？
-4. 用量默认要快、中，还是慢？
-5. 能不能用 high？
+4. 默认用量用哪一档：省、中，还是高？
+5. 能不能用 high 或更高档？
 6. 要不要同时启用提高效率？
 
-问之前会先查看当前工具里实际能用的模型，再列出来给你选。答案记在旁边的 `razor-token.md`。例如：
+问之前会先查看当前工具里实际能用的模型，再列出来给你选。答案记在旁边的 `razor-token.md`。这个文件已经存在时，不会再问。例如：
 
 - 领域：科研写作
 - 最好的模型：Grok 4.6
@@ -63,9 +110,24 @@ razor-token 是一个省 token 的 skill。在你允许的模型和用量范围�
 - high：不能用
 - 提高效率：不启用
 
-如果领域选了「其他」，答完后再请你举一个这个领域里的典型任务。如果选择启用提高效率，答完后再问关于 agent 的问题。没有启用提高效率，就不会问这些。
+如果工作类型选了「其他」，答完后再请你举一个典型任务。如果选择启用提高效率，答完后再问关于 agent 的问题。没有启用提高效率，就不会问这些。
+
+`razor-token.md` 存的是你个人的选择，不要提交到共享仓库。
+
+
+### 结果
+
+在五个审查任务上，模型固定为 Grok 4.6：
+
+- 与浪费的做法相比，token 用量约少 58%；与不用这个 skill 的认真做法相比，token 用量约少 21%。
+- 与浪费的做法相比，完成时间约少 47.5%；与认真做法相比，完成时间约少 25.5%。
 
 ### 文件
 
-- `SKILL.md`：省 token 的规则，以及安装时要问的问题。
+- `SKILL.md`：省 token 的规则，以及怎样读取设置。
+- `setup.md`：设置问题。只在缺少设置或要修改设置时读取。
 - `efficiency.md`：提高效率的规则。默认不启用。
+
+## License
+
+MIT. See [LICENSE](LICENSE).

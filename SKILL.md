@@ -1,160 +1,119 @@
 ---
 name: razor-token
 description: >-
-  默认只省 token：在用户允许的模型和用量范围内，用尽量少的 token 把事情做完。提高效率是另一部分，只有用户选用时才启用。用于省
-  token、控制用量、选择模型、拆分任务，或不限领域的日常协作。
+  Finish tasks with as few tokens as possible, within the models and usage level
+  the user allows, without lowering quality. Efficiency (finishing faster) is a
+  separate part that stays off unless the user opts in. Use when the user asks to
+  save tokens, cut token usage or cost, control context size, pick models for
+  subtasks, or delegate work to subagents cheaply. Also use for 省 token, 节省用量,
+  控制上下文, 模型选择.
 ---
 # razor-token
 
-默认只使用省 token 这一部分。提高效率放在旁边的 `efficiency.md`，安装时由用户选择要不要加上。没选就不启用。
+By default, use only the token-saving part. The efficiency part lives in `efficiency.md` next to this file. Read it only if the user's settings turn efficiency on.
 
-本 skill 不绑定某一家的模型名。Grok、Codex 或其他工具都用同一套规则，只替换成当前环境里实际可用的模型。
+This skill is not tied to any vendor's models. Grok, Codex, and other tools follow the same rules, using only the models available in the current environment.
 
-## 安装时先问用户
+## Settings
 
-六个问题一次全部问完，让用户一次答完。不要一问一答地连问六轮。提问要用可以点选的选项，不要只写成一段文字让用户自己打字。只有选了「其他」、需要举例时，才请用户补充文字。把答案记在本 skill 旁边的 `razor-token.md`，之后只在这个范围里调整。
+1. Before starting, look for `razor-token.md` next to this file.
+2. If it exists and has answers, use them. Do not ask the setup questions again.
+3. If it is missing, or some answers are missing, read [setup.md](setup.md) and ask only for what is missing.
+4. If the user asks to change the settings, ask only about the items to change, then update `razor-token.md`.
 
-提问之前，先查看当前工具里实际能用的模型，把查到的模型名列出来。最好的模型和最便宜的模型都从这份列表里选，不要只给「当前环境最新」或「当前环境最便宜」这一个选项。查不到列表时，说明没查到，再请用户自己写出模型名。
+# Saving tokens
 
-1. 你主要做哪个领域？给出常见选项，并留「其他」。
-2. 最好的模型用哪一个？选项是刚才查到的可用模型。
-3. 最便宜、但仍能接受的模型用哪一个？选项同样是刚才查到的可用模型。
-4. 用量默认要快、中，还是慢？
-5. 能不能用 high？默认不用 high，也不用更高档。
-6. 要不要同时启用提高效率？默认不启用。只有用户选了要，才读取并使用旁边的 `efficiency.md`。
+Goal: finish the task with as few tokens as possible, within the models and usage level the user allows. Quality must not drop to save tokens. Redoing work costs the most.
 
-这六项一次问完，用可以点选的选项。关于 agent 的问题不要预先放进这六项里，也不要让没选提高效率的人跳过它们。
+Count tokens over the whole task, not per request. One longer request that gets it right is cheaper than reading less and then going around many extra turns. Content that enters the context is counted again on every later turn, so waste that enters early is the most expensive.
 
-- 如果第 1 项选「其他」，等这一次答完后，再请他举一个这个领域里的典型任务。先看能不能类比到已有领域。类比不过去，就按他举的例子决定怎么拆、用哪档模型。第 1 项没选「其他」，就不要问这个例子。
-- 如果第 6 项选择启用提高效率，等这一次答完后，再弹出下面关于 agent 的问题，同样用可以点选的选项：
-  1. 为了更快，能不能拆成多个 agent 并行？
-  2. 并行的 agent 用什么样的模型？选项是刚才查到的可用模型，并留「其他」。如果选「其他」，请他举个例子，说明并行的 agent 该用什么样的模型。
-  3. 拆几个是否由任务决定，不固定数量？默认由任务决定。
+## Starting a task
 
-第 6 项如果没有启用提高效率，就不要弹出这些 agent 问题。
+1. Judge the size of the task. Do small tasks, and tasks whose steps depend on each other, yourself. Do not split them.
+2. Consider splitting into several agents only if at least one of these is true:
+   - The work divides into parts that do not depend on each other, or
+   - One part would pull a large amount of source text into the current context, and handing it off keeps the main conversation from reading it.
+3. Let the task decide how many parts to split into. Do not fix the number at three, and do not count "one per figure".
+4. The gain from splitting must be larger than the cost of coordinating. Do not split if it makes the work slower, makes handoffs longer, or if a cheap model can finish it alone.
+5. Do work on the critical path yourself. Hand off only side work with clear boundaries, whose result can be reported in a few sentences.
+6. A subagent reloads instructions and relearns the situation, which costs tokens. Do not hand off small lookups or steps that depend on each other.
+7. If the request is ambiguous and different readings would produce different results, ask one short question instead of guessing. Guessing wrong and redoing the work costs more.
+8. Do not ask for approval that the tool's own permission prompts already cover. Ask only when an action needs the user's decision and nothing else will ask for it.
 
-领域例子：
+## Choosing models
 
-- 科研写作：改稿、改图、查文献。
-- 编程：改代码、查报错、读仓库。
-- 资料整理：检索、摘录、归类。
-- 办公文档：写说明、改表格、做幻灯片。
-- 数据分析：清洗、统计、出图。
+Choose between the best model and the cheapest acceptable model the user picked.
 
-如果用户选了「其他」，先看能不能类比到上面某一类。类比不过去，就请他自己举一个这个领域里的典型任务，再按他的例子决定怎么拆、用哪档模型。
+- By default, use the user's best model for work that needs judgment, and the user's cheapest acceptable model for simple work. Never switch to a model outside the user's range just because it is newer.
+- Judgment, writing, figure edits, and checking use the better model in range, at the user's default usage level.
+- Lookup, extraction, copying, and formatting use the cheaper model in range.
+- Do not go above the user's limit. If the user did not allow high, do not use high or any higher level.
+- If the current tool cannot set a separate model for subtasks, keep simple work short on the same model. Do not claim a model was switched.
+- Do not run a model-selection analysis for every small task. Choose directly with the rules above.
+- Do not switch models often within one continuous piece of work. Upgrade only on a clear failure: the same spot is still wrong after two fixes, a check fails, or the result contradicts itself. Go up one step at a time, still within the user's range.
+- Record in `razor-token.md` which model finished each kind of task, and start from that model next time for the same kind of task.
 
-# 第一部分：省 token
+## Reading files
 
-目标：在用户允许的模型和用量范围内，用尽量少的 token 把事情做完。质量不能为了省而下降。返工最费 token。
+- Locate before reading. Find the file and the keywords first, then open only the matching section.
+- Read only the range you need. Read large files in sections, not whole.
+- For a large file, look at its contents, headings, or structure first, then read the section you need.
+- Do not reread something already read whose content has not changed.
+- Do not reread a whole file just to confirm your own recent edit. To check, look only at the changed section or the diff.
+- To check whether a file changed, look at a diff summary first. If it did not change, you get one line instead of the whole file.
+- Do not read lock files, generated files, compressed or packed files, build output, dependency directories, or whole logs directly. Search inside them when needed.
+- Stop exploring once the answer is enough. Skip steps that would not change the answer. Use what is already in context, and existing indexes or summaries, before looking at new material.
+- Keep command output short. Look at summaries or matching lines, not whole logs. Shorten at the source: show only the first or last few lines, counts, the needed fields, or error lines.
+- Read images only when you must see the picture. If a text search can answer it, do not use a screenshot.
+- When opening a large file on disk, if the task already names the location, read that section directly without asking.
+- Only when it is unclear whether the whole file or a part is needed, and the file is large, ask once before opening: the whole document, or one section?
+- If a file was dropped into the conversation, it usually entered the context the first time it appeared, and asking then saves nothing. Ask before opening, if at all.
+- Once a file has been asked about, follow that choice afterwards and do not ask again.
 
-省 token 看的是整个任务花了多少，不是单次请求花了多少。一次做对的较长请求，比省着读、结果多绕很多轮更便宜。进了上下文的内容，后面每一轮还会再算一遍，所以越早进来的浪费越贵。
+## Handoffs
 
-## 每次开工
+- When handing work to a subagent, write only what it must do, the needed paths, and the acceptance criteria. A useful order: goal, scope, files it owns, known facts, questions to answer, what to return, constraints.
+- Do not pass the raw conversation to a subagent unless truly necessary.
+- Pass materials as file paths, not pasted text. Pasted content is paid for once in the main conversation and again in the subagent.
+- A subagent returns only the result and the needed evidence, with source locations. It does not bring back full source text, process notes, or logs.
+- After a subagent returns, do not reread the source text it already read.
+- If several agents would edit the same file, split the files first, or make one agent responsible for writing back.
+- Do not send several agents to answer the same open question.
 
-1. 先看任务大小。小任务、前后必须接着做的任务，自己做完，不拆。
-2. 只有符合下面任一情况时，才考虑拆成多个 agent：
-   - 能分成互不依赖的几块，或
-   - 某一块会把大量原文读进当前上下文，交给别人做能让主对话少读。
-3. 拆几个由任务本身决定。不要固定成三个，也不要按「一张图一个」来数。
-4. 拆开的收益要大于协调成本。拆完更慢、交接更长、或者便宜模型自己就能做完时，不拆。
-5. 关键路径上的活自己做。只把边界清楚、结果能用几句话说完的旁路工作交出去。
-6. 子 agent 会重新加载说明、重新摸清情况，本身也要花 token。小查找、前后依赖的步骤，不要交给子 agent。
-7. 开工前，如果用户的要求有歧义，而且不同理解会做出不同结果，问一个短问题，不要猜。猜错再返工更费。
+## Later edits
 
-## 选模型
+- Keep results in files. Do not return the full text to the conversation each time.
+- When the user asks to change one spot, locate it, read only the lines around it, change only that spot, and report only what changed.
+- Content already in the context is read again on the next turn. What you can save is not reopening or repasting the whole result or the whole file.
+- If the original subagent handled only this part and its context is still short, continue the edit there. It already knows the location.
+- If it already read a whole large file, do not go back into it. Start a shorter edit with only the file path, the spot to change, and the new request, without the source text.
+- After each edit, the main conversation takes back only which spot changed and which file holds the result, not the subagent's full output.
 
-在用户定的最好模型和最便宜模型之间选。
+## Output
 
-- 默认用最新模型，但用量用用户选的默认档，通常是中档，不用最高档。
-- 判断、写作、改图、核对这类要质量的活，用范围内较好的模型，用量保持中档。
-- 查找、摘录、复制、格式整理这类简单活，用范围内更便宜的模型。
-- 不超出用户允许的上限。用户没允许 high，就不用 high。
-- 当前工具如果不能给子任务单独指定模型，就在同一模型上把简单活做短，不要假装已经换了模型。
-- 不要每个小任务都先做一轮选型分析。按上面几条直接选。
-- 同一段连续工作里不要频繁换模型。只有出现明确失败时才升级：同一处改了两次仍不对、检查没通过、或结果自相矛盾。每次只升一级，仍不超出用户允许的范围。
-- 某类任务最后用哪个模型做成了，记在 `razor-token.md`，下次同类任务从那里开始。
+- Lead with the result and the evidence the user needs. Do not restate the question or the process, repeat what was already said, or open with pleasantries.
+- Use short sentences when they are enough. Match the length of the answer to the question. Do not write extra documents or summaries the user did not ask for.
+- Point to locations with paths or line numbers instead of pasting long source text again.
+- Keep code, commands, paths, and error messages exactly as they are. Do not drop negations, numbers, or units to be shorter.
 
-## 读文件
+## Keeping context small
 
-- 先定位再读。先找文件和关键词，再打开命中的那一段。
-- 只读需要的范围。大文件按段读，不整份读进来。
-- 大文件先看目录、标题或结构，再读需要的那一节。
-- 已经读过、而且内容没变的，不再读一遍。
-- 自己刚改过的文件，不为了确认再整份读一遍。要核对时，只看改动的那一段或改动差异。
-- 要确认文件有没有变时，先看差异摘要，不变就只得到一行结果，不重读全文。
-- 不直接读锁文件、生成文件、压缩或打包后的文件、构建产物、依赖目录和整段日志。需要时在里面搜索。
-- 答案已经够了就停止探索。跳过不会改变答案的步骤。先用已经在上下文里的内容、已有的索引或摘要，再去翻新材料。
-- 命令输出保持短。先看摘要或命中行，不要把整段日志倒进对话。在命令源头就缩短：只看开头或结尾几行、只看统计、只取需要的字段、只筛报错行。
-- 图片只在必须看画面时读。能用文字搜索解决的，不用截图。
-- 准备打开一个还在磁盘上的大文件时，如果任务已经指明位置，直接读那一段，不问。
-- 只有看不出要全文还是局部、而且文件很大时，才在读之前问一次：读整个文档，还是读某一段。
-- 文件如果已经丢进对话，第一次出现时往往已经进了上下文，这时再问省不回那一遍。要问就在打开之前问。
-- 同一份文件问过之后，后面按那次的选择来，不再重复问。
+- Load an extra file only when it is needed: `setup.md` only when settings are missing, `efficiency.md` only when efficiency is on.
+- If the tool lets you condense a long conversation, turn it into a short summary before continuing, instead of carrying the whole history. Start the summary with the current goal.
+- When switching to an unrelated new task, suggest starting a new conversation instead of carrying the old task's history.
+- Do not paste whole files or whole tables back into the conversation. Give the path, or paste only the lines used.
+- For batch work that one script can finish, do not read and write items one by one.
+- For a multi-step operation that keeps recurring, save the commands as a script after the first successful run, and finish it with one command next time.
+- Ask fewer optional confirmations. Every extra turn re-reads the earlier conversation.
+- Do independent lookups that fit in the same turn together, instead of many round trips.
+- When one file needs several edits, make them all at once, not over several turns.
+- After a command fails, do not retry it unchanged. Find the cause, then change it. If it keeps failing, stop and explain.
+- Keep preferences and settled rules in `razor-token.md`, and use them next time instead of explaining them again.
+- When a subagent reads a large block of source text, keep only its summary in the main conversation, not the source.
+- Scheduled checks and polling rerun in the background and resend their conversation each time. Set fewer of them, use longer intervals, and keep their conversation short.
 
-## 交接
+## Where not to save
 
-- 交给子 agent 时，只写它要做的事、必要路径和验收标准。可以按：目标、范围、负责的文件、已知事实、要回答的问题、要交回什么、限制。
-- 不把原始对话记录传给子 agent，除非确实必要。
-- 要传的材料写文件路径，不把原文贴进交接。贴进去的内容，主对话和子 agent 各付一次。
-- 子 agent 只交回结果和必要依据，并写明出处位置，不把原文、过程和日志全文带回来。
-- 子 agent 交回后，不要自己再把它读过的原文读一遍。
-- 几个 agent 会改同一个文件时，先分开文件，或规定只有一个负责写回。
-- 不要让多个 agent 去查同一个还没答案的问题。
-
-## 之后再改
-
-- 结果留在文件里，不要每次把全文交回对话。
-- 用户只要求改某一处时，先定位那一处，只读它附近几行，只改那一处，回报也只说改了哪里。
-- 已经送进上下文的内容，下一轮仍会跟着被读一遍。能省的是不要再把整份结果、整份文件重新打开或重新贴回来。
-- 原来那个子 agent 如果只处理过这一块，而且上下文还不长，就在它里面继续改。它已经知道位置，不用重新交代。
-- 如果它之前已经把整份大文件读进去了，不要回到它里面改。另开一次更短的修改：只给文件路径、要改的那一处和新要求，不附原文。
-- 主对话不要在每次修改后把子 agent 的全文收回来再读。只收回改了哪一处，以及结果在哪个文件。
-
-## 输出
-
-- 回复先给结果和用户要看的依据。不复述问题，不复述过程，不重复已经说过的话，不加客套开场。
-- 能用短句说清的，不写长说明。回答的长短跟问题匹配。用户没要的额外文档、额外整理，不主动写。
-- 用路径或行号指出位置，不把大段原文重贴一遍。
-- 代码、命令、路径、报错信息保持原样。不为了短而丢掉否定词、数字和单位。
-
-## 开工前一次确认命令
-
-- 开工时列出这次预计会用到的命令，以及每条会改什么，请用户一次允许这一批。
-- 同一任务里，已经允许过的同类命令不再逐条询问。
-- 遇到没列过的命令，或者会删除、覆盖、对外发送的操作，再单独问一次。
-- 不要把一次允许理解成以后永远不再确认。
-- 系统自己弹出的运行确认关不掉。能做的是少主动停下来逐条问。
-
-## 少占上下文
-
-- 本 skill 保持短。细则放在旁边的文件里，需要时再打开。
-- 长对话先收成一段短摘要再继续，不要把整段历史一直带着。摘要开头写清当前要完成的目标。
-- 换到一个无关的新任务时，建议用户新开一段对话，不带着旧任务的历史。
-- 不要把整份文件、整张表贴回对话。给路径，或者只贴用到的那几行。
-- 能用脚本一次做完的批量处理，不要逐条读写。
-- 反复出现的多步操作，第一次做通后把命令存成脚本，下次一条命令做完。
-- 少问可有可无的确认。每多一轮，前面的对话都会再算一遍。
-- 同一轮里能一起做的查找，一次做完，不要拆成很多次来回。
-- 同一个文件要改几处时，一次改完，不分几轮改。
-- 同一条命令失败后，不要原样反复重试。看清原因再改，连续失败就停下来说明。
-- 偏好和已经定下的规则记在 `razor-token.md`，下次直接用，不要每次重新讲一遍。
-- 大块原文交给子 agent 去读时，主对话只留摘要，不留原文。
-- 定时检查、轮询这类后台重复运行，每次都会把所在对话重新送一遍。少设，间隔放长，所在对话保持短。
-
-## 不要在这些地方省
-
-- 难题、关键判断、数字核对和最终检查，该读的要读，该想的要想。
-- 不为省 token 跳过验证。验证可以缩小范围，但不能省掉。
-- 为了省而漏读，导致返工，比一次读够更费 token。
-
-## 例子只用来判断，不规定数量
-
-科研写作：改三处互不相关的图，可以分开做，改图用较好的模型、中档用量。查文献可以另做，用便宜模型。只改一句表述，自己改，不拆。
-
-编程：定位报错和改一处代码，自己做。一边查资料、一边改互不相关的模块，才考虑拆开。读代码时先搜再读命中附近。
-
-资料整理：检索和摘录用便宜模型。最后归纳判断用较好的模型。已经摘过的原文不再整篇重读。
-
-办公文档：改一个表格自己做。同时要写说明、改表、做幻灯片，且三块互不依赖时，可以分开。
-
-数据分析：清洗和出图如果前后依赖，就按顺序自己做。两套互不相关的统计可以分开，简单汇总用便宜模型。
+- For hard problems, key judgments, number checks, and final review, read what must be read and think what must be thought.
+- Do not skip verification to save tokens. Verification can be narrowed, but not dropped.
+- Skipping a read to save tokens, and then redoing the work, costs more than reading enough once.

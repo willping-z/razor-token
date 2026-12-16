@@ -1,40 +1,39 @@
-# 提高效率
+# Efficiency
 
-这一部分默认不启用。只有安装时用户选择启用，或者之后明确要求提高效率时，才使用。
+This part is off by default. Use it only if the user turned efficiency on during setup, or later asks for faster work.
 
-目标：在不降低质量的前提下，让任务更快完成。效率看的是完成整个任务的时间，包括等待和返工。
+Goal: finish the task faster without lowering quality. Efficiency means the time to finish the whole task, including waiting and redoing work.
 
-和省 token 冲突时，先保证一次做对，再看哪边收益大。不为了快把大量原文读进主对话。
+When efficiency conflicts with saving tokens, first make sure the work is done right once, then see which side gains more. Do not pull large amounts of source text into the main conversation to go faster.
 
+## Settle first what decides the later steps
 
-## 先做决定后面怎么做的判断
+- At the start, find the decision that determines the later steps, such as which meaning a requirement has, what the data format is, or which approach to take. Settle it before expanding the rest of the work.
+- For a large change, or one that is easy to get wrong, write a few lines on the plan and what counts as done before starting.
+- If the direction is wrong, no amount of later speed avoids redoing the work.
 
-- 开工时先找出那个会决定后面步骤的判断，比如需求到底指哪一种、数据格式是什么、用哪条路线。先把它弄清楚，再展开后面的工作。
-- 较大或容易做错的改动，先用几行写出打算怎么做、怎样算完成，再动手。
-- 方向错了，后面做得再快也是返工。
+## Fewer turns
 
-## 少轮次
+- If it can be done in one go, do not split it into several turns.
+- Send independent lookups, reads, and commands together in the same turn.
+- Make several edits to the same file at once.
 
-- 能一次做完的，不要拆成多轮。
-- 同一轮里互不依赖的查找、读取和命令一起发出。
-- 同一文件的多处修改一次改完。
+## Parallel work
 
-## 并行
+- Run work in parallel only when the parts do not depend on each other and running them together shortens the wait.
+- Do dependent steps in order, not in parallel.
+- Parallel subagents each have their own context, which increases total tokens. When running in parallel only to save time, make sure the saved waiting is worth the extra tokens.
+- While subagents run, the main conversation keeps doing work that does not overlap with them, instead of stopping to wait again and again.
+- Use a subagent's result once it returns. Do not redo the work yourself before it returns.
 
-- 只有几块工作互不依赖，而且同时做能缩短等待时，才并行。
-- 前后依赖的步骤按顺序做，不并行。
-- 并行的子 agent 各有自己的上下文，会增加总 token。只为省时间而并行时，要确认省下的等待值得多花的 token。
-- 子 agent 在跑的时候，主对话继续做和它不重叠的工作，不要停下来反复等待。
-- 子 agent 交回后直接用它的结果，不在它还没交回时自己重做一遍。
+## Reuse
 
-## 复用
+- Use existing results, extracts, scripts, and indexes directly. Do not regenerate them.
+- Give repeated multi-step operations to a script, instead of redoing them step by step each time.
+- Run long commands in the background and check the result when they finish. Do not check progress turn after turn in the conversation.
 
-- 已经有的结果、摘录、脚本和索引，直接用，不重新生成。
-- 重复的多步操作交给脚本，不每次重新一步步做。
-- 耗时长的命令放到后台运行，完成后再看结果，不在对话里一轮轮查进度。
+## Efficiency must not cost context
 
-## 效率不能牺牲上下文
-
-- 不要为了效率把大量原文读进主对话。
-- 要快的大范围查找，交给脚本或子 agent，主对话只收结论和路径。
-- 不为了快跳过关键核对。返工既费时间也费 token。
+- Do not pull large amounts of source text into the main conversation for efficiency.
+- Give fast, broad searches to a script or a subagent. The main conversation takes back only conclusions and paths.
+- Do not skip key checks to go faster. Redoing work costs both time and tokens.
