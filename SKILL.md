@@ -122,7 +122,7 @@ Choose between the best model and the cheapest acceptable model the user picked.
 
 If the user asks how many tokens were saved, or how much efficiency improved, read [results.md](results.md) and answer from it.
 
-- For tokens saved, give both estimates: compared with a wasteful procedure, and compared with a careful procedure without this skill. Use the efficiency-off figures, unless efficiency is on. If efficiency is on, use the efficiency-on token figures.
-- For efficiency improved, give both completion-time estimates from the efficiency-on figures: compared with a wasteful procedure, and compared with a careful procedure without this skill.
-- Say these are estimates from those five review tasks.
+- For tokens saved, give both estimates: compared with a wasteful procedure, and compared with a careful procedure without this skill.
+- For efficiency improved, say the efficiency part is meant to finish the task faster. Do not give a measured efficiency gain, because the measured results do not include the efficiency part.
+- Say the token estimates are from those five review tasks.
 - Do not bring up these numbers unless the user asks.
