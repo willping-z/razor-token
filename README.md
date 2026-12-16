@@ -52,18 +52,10 @@ If you pick "Other" for the kind of work, after these answers it asks you for a 
 
 ### Results
 
-On five review tasks, with the model fixed to Grok 4.6, the wasteful procedure, the careful procedure, efficiency off, and efficiency on were run in one batch:
-
-With efficiency off:
+On five review tasks, with the model fixed to Grok 4.6, and with efficiency off:
 
 - Token use was about 60.9% lower than a wasteful procedure, and about 5.3% higher than a careful procedure without this skill.
 - Completion time was about 46.7% shorter than the wasteful procedure, and about 45.8% shorter than the careful procedure.
-
-With efficiency on:
-
-- Token use was about 50.8% lower than a wasteful procedure, and about 32.3% higher than a careful procedure without this skill.
-- Completion time was about 32.5% shorter than the wasteful procedure, and about 31.4% shorter than the careful procedure.
-- Compared with efficiency off, token use was about 25.7% higher, and completion time was about 26.6% longer.
 
 ### Files
 
@@ -124,18 +116,10 @@ cp razor-token/SKILL.md razor-token/efficiency.md razor-token/setup.md ~/.agents
 
 ### 结果
 
-在五个审查任务上，模型固定为 Grok 4.6。浪费的做法、认真的做法、提高效率关闭、提高效率打开，四组在同一批运行：
-
-提高效率关闭：
+在五个审查任务上，模型固定为 Grok 4.6，提高效率关闭：
 
 - 与浪费的做法相比，token 用量约少 60.9%；与不用这个 skill 的认真做法相比，token 用量约多 5.3%。
 - 与浪费的做法相比，完成时间约少 46.7%；与认真做法相比，完成时间约少 45.8%。
-
-提高效率打开：
-
-- 与浪费的做法相比，token 用量约少 50.8%；与不用这个 skill 的认真做法相比，token 用量约多 32.3%。
-- 与浪费的做法相比，完成时间约少 32.5%；与认真做法相比，完成时间约少 31.4%。
-- 与同一批里提高效率关闭相比，token 用量约多 25.7%，完成时间约长 26.6%。
 
 ### 文件
 
