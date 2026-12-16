@@ -52,16 +52,22 @@ If you pick "Other" for the kind of work, after these answers it asks you for a 
 
 ### Results
 
-On five review tasks, with the model fixed to Grok 4.6:
+On five review tasks, with the model fixed to Grok 4.6, and efficiency off:
 
 - Token use was about 58% lower than a wasteful procedure, and about 21% lower than a careful procedure without this skill.
 - Completion time was about 47.5% shorter than the wasteful procedure, and about 25.5% shorter than the careful procedure.
+
+With efficiency on, on the same five tasks and the same model, run in one batch with both procedures:
+
+- Token use was about 46.6% lower than a wasteful procedure, and about 9.7% lower than a careful procedure without this skill.
+- Completion time was about 26.5% shorter than the wasteful procedure, and about 13.5% shorter than the careful procedure.
 
 ### Files
 
 - `SKILL.md`: the token-saving rules, and how to load the settings.
 - `setup.md`: the setup questions. Read only when settings are missing or you want to change them.
 - `efficiency.md`: the rules for working faster. Off by default.
+- `results.md`: the measured estimates. Read only when someone asks how many tokens were saved, or how much efficiency improved.
 
 ## 中文
 
@@ -115,16 +121,22 @@ cp razor-token/SKILL.md razor-token/efficiency.md razor-token/setup.md ~/.agents
 
 ### 结果
 
-在五个审查任务上，模型固定为 Grok 4.6：
+在五个审查任务上，模型固定为 Grok 4.6，提高效率关闭：
 
 - 与浪费的做法相比，token 用量约少 58%；与不用这个 skill 的认真做法相比，token 用量约少 21%。
 - 与浪费的做法相比，完成时间约少 47.5%；与认真做法相比，完成时间约少 25.5%。
+
+打开提高效率后，同样是这五个任务、同一个模型，并与两种做法在同一批运行：
+
+- 与浪费的做法相比，token 用量约少 46.6%；与不用这个 skill 的认真做法相比，token 用量约少 9.7%。
+- 与浪费的做法相比，完成时间约少 26.5%；与认真做法相比，完成时间约少 13.5%。
 
 ### 文件
 
 - `SKILL.md`：省 token 的规则，以及怎样读取设置。
 - `setup.md`：设置问题。只在缺少设置或要修改设置时读取。
 - `efficiency.md`：提高效率的规则。默认不启用。
+- `results.md`：测到的估计。只在有人问省了多少 token，或效率提升了多少时读取。
 
 ## License
 
