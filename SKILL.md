@@ -98,7 +98,7 @@ Choose between the best model and the cheapest acceptable model the user picked.
 
 ## Keeping context small
 
-- Load an extra file only when it is needed: `setup.md` only when settings are missing, `efficiency.md` only when efficiency is on.
+- Load an extra file only when it is needed: `setup.md` only when settings are missing, `efficiency.md` only when efficiency is on, `results.md` only when the user asks how many tokens were saved or how much efficiency improved.
 - If the tool lets you condense a long conversation, turn it into a short summary before continuing, instead of carrying the whole history. Start the summary with the current goal.
 - When switching to an unrelated new task, suggest starting a new conversation instead of carrying the old task's history.
 - Do not paste whole files or whole tables back into the conversation. Give the path, or paste only the lines used.
@@ -117,3 +117,12 @@ Choose between the best model and the cheapest acceptable model the user picked.
 - For hard problems, key judgments, number checks, and final review, read what must be read and think what must be thought.
 - Do not skip verification to save tokens. Verification can be narrowed, but not dropped.
 - Skipping a read to save tokens, and then redoing the work, costs more than reading enough once.
+
+## When asked how much was saved
+
+If the user asks how many tokens were saved, or how much efficiency improved, read [results.md](results.md) and answer from it.
+
+- For tokens saved, give both estimates: compared with a wasteful procedure, and compared with a careful procedure without this skill. Use the efficiency-off figures, unless efficiency is on. If efficiency is on, use the efficiency-on token figures.
+- For efficiency improved, give both completion-time estimates from the efficiency-on figures: compared with a wasteful procedure, and compared with a careful procedure without this skill.
+- Say these are estimates from those five review tasks.
+- Do not bring up these numbers unless the user asks.
