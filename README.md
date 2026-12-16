@@ -14,8 +14,7 @@ Saving tokens here means the tokens spent on the whole task, not on a single req
 | Tool | Personal (all projects) | Project only |
 | --- | --- | --- |
 | Codex | `~/.agents/skills/razor-token/` | `.agents/skills/razor-token/` |
-| Grok Build | `~/.grok/skills/razor-token/` or `~/.agents/skills/razor-token/` | `.grok/skills/`, `.agents/skills/`, or `.cursor/skills/` |
-| Cursor | `~/.cursor/skills/razor-token/` or `~/.agents/skills/razor-token/` | `.cursor/skills/razor-token/` |
+| Grok Build (Cursor) | `~/.grok/skills/razor-token/`, `~/.cursor/skills/razor-token/`, or `~/.agents/skills/razor-token/` | `.grok/skills/`, `.cursor/skills/`, or `.agents/skills/` |
 | Claude Code | `~/.claude/skills/razor-token/` | `.claude/skills/razor-token/` |
 
 For example, with Codex:
@@ -78,8 +77,7 @@ razor-token 是一个省 token 的 skill。在你允许的模型和用量范围�
 | 工具 | 个人（所有项目可用） | 仅当前项目 |
 | --- | --- | --- |
 | Codex | `~/.agents/skills/razor-token/` | `.agents/skills/razor-token/` |
-| Grok Build | `~/.grok/skills/razor-token/` 或 `~/.agents/skills/razor-token/` | `.grok/skills/`、`.agents/skills/` 或 `.cursor/skills/` |
-| Cursor | `~/.cursor/skills/razor-token/` 或 `~/.agents/skills/razor-token/` | `.cursor/skills/razor-token/` |
+| Grok Build (Cursor) | `~/.grok/skills/razor-token/`、`~/.cursor/skills/razor-token/` 或 `~/.agents/skills/razor-token/` | `.grok/skills/`、`.cursor/skills/` 或 `.agents/skills/` |
 | Claude Code | `~/.claude/skills/razor-token/` | `.claude/skills/razor-token/` |
 
 以 Codex 为例：
